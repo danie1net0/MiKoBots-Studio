@@ -4,6 +4,12 @@ from PyQt5.QtGui import QTextCharFormat, QTextCursor, QColor, QDoubleValidator, 
 
 from gui.style import *
 
+from gui.windows.robot_settings.switch_type_field import (
+    add_switch_type_field,
+    read_switch_type,
+    stored_switch_type,
+)
+
 from backend.core.event_manager import event_manager
 
 
@@ -510,7 +516,9 @@ class RobotSettings(QFrame):
         label.setFixedWidth(width_text)
         label.setStyleSheet(style_label)
         layout.addRow(label, steps_input)
-        
+
+        add_switch_type_field(layout, stored_switch_type(json_data, index))
+
         try:
             pul_pin = json_data.get("Set_motor_pin", [[""] * 6] * len(self.joint_frames))[0][index*2]
             pul_pin_input.setText(pul_pin)
@@ -602,6 +610,7 @@ class RobotSettings(QFrame):
             "Set_motor_pin":  [[0]*self.nr_of_joints*2,""],
             "Set_ena_pin": [[0]*self.nr_of_joints,""],
             "Set_switch_pin": [[0]*self.nr_of_joints,""],
+            "Set_switch_type": [[0]*self.nr_of_joints,""],
             "Set_lim_pos": [[0]*self.nr_of_joints,""],
             "Set_step_deg": [[0]*self.nr_of_joints,""],
                 
@@ -665,6 +674,9 @@ class RobotSettings(QFrame):
                 
                 # set step per degree
                 data["Set_step_deg"][0][joint_nr] = type_specific_layout.itemAt(11).widget().text()
+
+                ## set how the limit switch is wired
+                data["Set_switch_type"][0][joint_nr] = read_switch_type(type_specific_layout)
                 
                 
             elif frame.combo_box.currentText() == "Servo":

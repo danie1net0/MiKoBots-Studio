@@ -11,6 +11,7 @@ from pathlib import Path
 
 from backend.file_managment import get_file_path, get_platform
 from backend.core.event_manager import event_manager
+from backend.robot_management.robot_settings.switch_polarity import default_switch_types, fill_switch_types
 
 from gui.windows.message_boxes import ErrorMessage, WarningMessageRe
 
@@ -61,7 +62,8 @@ class RobotSettings:
         if not 'Set_ena_pin' in general_setting:
             enable_pin = {'Set_ena_pin': [[""]*number_of_joints,""]}
             general_setting = {**enable_pin, **general_setting}
-            
+
+        general_setting = fill_switch_types(general_setting, number_of_joints)
 
         return [general_setting, robot_model_settings, robot_tool_settings, number_of_joints, dh_param]
                      
@@ -85,6 +87,7 @@ class RobotSettings:
         settings_robot = {
             "Set_motor_pin": [["0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"],""],
             "Set_switch_pin": [["0", "0", "0", "0", "0", "0"],""],
+            "Set_switch_type": default_switch_types(6),
             "Set_max_pos": [["0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"],""],
             "Set_lim_pos": [["0", "0", "0", "0", "0", "0"],""],
             "Set_step_deg": [["0", "0", "0", "0", "0", "0"],""],

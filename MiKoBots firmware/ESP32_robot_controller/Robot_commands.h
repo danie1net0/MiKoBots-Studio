@@ -8,6 +8,7 @@ void sendPos();
 void set_number_of_joints();
 void set_motor_pin();
 void set_switch_pin();
+void set_switch_type();
 void set_lim_pos();
 void set_max_pos();
 void set_step_deg();
@@ -256,6 +257,29 @@ void set_switch_pin(String command){
   sent_message("END");
 }
 
+void set_switch_type(String command){
+  int pos_setting[24];
+
+  for(int i = 0; i < NUMBER_OF_JOINTS; i++){
+    pos_setting[i] = command.indexOf(alphabet[i]);
+  }
+
+  for(int i = 0; i < NUMBER_OF_JOINTS; i++){
+    int end_of_value = command.length();
+
+    if (i < NUMBER_OF_JOINTS - 1){
+      end_of_value = pos_setting[i + 1];
+    }
+
+    // The Studio sends 0 for a normally open switch and 1 for a normally closed one,
+    // which is the level the pin reads while that switch is pressed.
+    motors[i].limit_switch_triggered_level = command.substring(pos_setting[i] + 1, end_of_value).toInt();
+  }
+
+  sent_message("Switch type settings are updated");
+  sent_message("END");
+}
+
 void set_lim_pos(String command){
   int pos_setting[12];
 
@@ -461,7 +485,7 @@ void moveToLimit(int joint){
   while(true)
   {
     // Start the timer if the switch signal is just detected
-    if (digitalRead(motors[joint].limit_switch_pin) == 0) {
+    if (digitalRead(motors[joint].limit_switch_pin) == motors[joint].limit_switch_triggered_level) {
         switchStartTime = switchStartTime;
     }
     else{
@@ -492,7 +516,7 @@ void moveToLimit(int joint){
   while(true)
   {
     // Start the timer if the switch signal is just detected
-    if (digitalRead(motors[joint].limit_switch_pin) == 1) {
+    if (digitalRead(motors[joint].limit_switch_pin) != motors[joint].limit_switch_triggered_level) {
         switchStartTime = switchStartTime;
     }
     else{
@@ -545,7 +569,7 @@ void moveToLimit(int joint){
     }
 
     // Start the timer if the switch signal is just detected
-    if (digitalRead(motors[joint].limit_switch_pin) == 1) {
+    if (digitalRead(motors[joint].limit_switch_pin) != motors[joint].limit_switch_triggered_level) {
         switchStartTime = switchStartTime;
     }
     else{

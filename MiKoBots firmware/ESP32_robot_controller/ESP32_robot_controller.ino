@@ -99,6 +99,7 @@ typedef struct {
   int dir_pin;
   int ena_pin;
   int limit_switch_pin;
+  int limit_switch_triggered_level; // zero initialised: a board never told otherwise reads a normally open switch
   bool motor_type; // if it true it is a servo, false means stepper motor
   bool servo_dir;
   int servo_pin;
@@ -392,6 +393,7 @@ void Task2code(void * pvParameters) {
       else if (type_device == "ROBOT" and typeOfCommand.equals("Set_servo_position")) set_servo_pos(command);
       else if (type_device == "ROBOT" and typeOfCommand.equals("Set_motor_pin")) set_motor_pin(command);
       else if (type_device == "ROBOT" and typeOfCommand.equals("Set_switch_pin")) set_switch_pin(command);
+      else if (type_device == "ROBOT" and typeOfCommand.equals("Set_switch_type")) set_switch_type(command);
       else if (type_device == "ROBOT" and typeOfCommand.equals("Set_max_pos")) set_max_pos(command);
       else if (type_device == "ROBOT" and typeOfCommand.equals("Set_lim_pos")) set_lim_pos(command);
       else if (type_device == "ROBOT" and typeOfCommand.equals("Set_step_deg")) set_step_deg(command);
@@ -514,6 +516,7 @@ typedef struct {
   int dir_pin;
   int ena_pin;
   int limit_switch_pin;
+  int limit_switch_triggered_level; // zero initialised: a board never told otherwise reads a normally open switch
   bool motor_type; // if it true it is a servo, false means stepper motor
   bool servo_dir;
   int servo_pin;
@@ -624,6 +627,7 @@ void processCommand(const String& command) {
     else if (type_device == "ROBOT" and typeOfCommand.equals("Set_motor_pin")) set_motor_pin(command);
     else if (type_device == "ROBOT" and typeOfCommand.equals("Set_ena_pin")) set_enable_pin(command);
     else if (type_device == "ROBOT" and typeOfCommand.equals("Set_switch_pin")) set_switch_pin(command);
+    else if (type_device == "ROBOT" and typeOfCommand.equals("Set_switch_type")) set_switch_type(command);
     else if (type_device == "ROBOT" and typeOfCommand.equals("Set_max_pos")) set_max_pos(command);
     else if (type_device == "ROBOT" and typeOfCommand.equals("Set_lim_pos")) set_lim_pos(command);
     else if (type_device == "ROBOT" and typeOfCommand.equals("Set_step_deg")) set_step_deg(command);
