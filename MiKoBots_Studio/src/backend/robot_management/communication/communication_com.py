@@ -5,6 +5,7 @@ import backend.core.variables as var
 from backend.core.event_manager import event_manager
 
 from gui.windows.message_boxes import ErrorMessage
+from backend.robot_management.communication.connection_error import connection_failure_message, no_answer_message
 
 class TalkThroughCOM():
     pause_event = threading.Event()
@@ -49,26 +50,32 @@ class TalkThroughCOM():
                 if current_time - start_time > 4:
                     break
 
-            if self.connect: 
-                self.settings = settings
-                if self.ROBOT:
-                    event_manager.publish("request_robot_connect_button_color", True)
-                    self.SendToolFrame()
-                    self.SendSettingsRobot()
-                
-                if self.IO:
-                    print("Send IO settings")
-                    event_manager.publish("request_io_connect_button_color", True)
-                    self.SendSettingsIO()
-
-                self.connect = True
-            else:
-                print(var.LANGUAGE_DATA.get("message_failed_connection_com"))
+            if not self.connect:
+                self.ReportFailure(no_answer_message(self.com_port))
                 self.com_ser.close()
-                self.connect = False
-        
-        except serial.SerialException:
-            print(var.LANGUAGE_DATA.get("message_failed_connection_com"))
+
+                return
+
+            self.settings = settings
+
+            if self.ROBOT:
+                event_manager.publish("request_robot_connect_button_color", True)
+                self.SendToolFrame()
+                self.SendSettingsRobot()
+
+            if self.IO:
+                print("Send IO settings")
+                event_manager.publish("request_io_connect_button_color", True)
+                self.SendSettingsIO()
+
+        except serial.SerialException as error:
+            self.ReportFailure(connection_failure_message(self.com_port, error))
+
+    def ReportFailure(self, message):
+        self.connect = False
+
+        print(message)
+        ErrorMessage(message)
         
 # disconnect the robot
     def DisConnect(self):

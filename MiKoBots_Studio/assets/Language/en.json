@@ -42,6 +42,10 @@
     "message_not_open_blockly": "Error: Could not open blockly program",
     "message_faild_connect_bt": "Error: could not connect, try again.",
     "message_failed_connection_com": "Error: could not connect, check if you are using the right COM port",
+    "message_failed_connection_com_permission": "no permission to open the port. On Linux, add your user to the dialout group with 'sudo usermod -aG dialout $USER' and log in again.",
+    "message_failed_connection_com_not_found": "the port does not exist anymore, check if the cable is still connected.",
+    "message_failed_connection_com_in_use": "the port is already open in another program.",
+    "message_failed_connection_com_no_answer": "the port opened, but the robot did not answer. Check if the MiKoBots firmware is running on the board.",
     "message_program_running": "Error: Program is already running",
 
     "message_not_found_xbox": "Xbox controller not found. Make sure it's connected.",
