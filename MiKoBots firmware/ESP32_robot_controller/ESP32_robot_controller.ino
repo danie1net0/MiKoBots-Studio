@@ -12,8 +12,8 @@ ps. diclaimer I'm not an software engineer, if you have any tips please share
 */
 
 
-#define type_device "IO"       /// change to IO if you installing the IO box
-#define board_expansion "Braccio" // Needed for Braccio robot arm can be set to "None" if not use, else set to "Braccio"
+#define type_device "ROBOT"       /// change to IO if you installing the IO box
+#define board_expansion "None" // Needed for Braccio robot arm can be set to "None" if not use, else set to "Braccio"
 
 
 #include <math.h>
