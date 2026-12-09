@@ -1,6 +1,6 @@
 import os
 import json
-from backend.file_managment import get_file_path, get_path_folder
+from backend.file_managment import get_file_path, get_path_folder, get_source_assets_path, is_bundled
 import zipfile
 import sys
 import platform
@@ -27,6 +27,9 @@ def FolderCheck():
             current_directory = os.path.dirname(__file__)
             zip_file_path = os.path.join(current_directory, '..', 'assets', 'MiKoBots_data', 'MiKoBots.zip')
             zip_file_path = os.path.normpath(zip_file_path)
+
+        if not is_bundled():
+            zip_file_path = get_source_assets_path('MiKoBots_data', 'MiKoBots.zip')
 
         file_path = get_path_folder()
         os.makedirs(file_path, exist_ok=True)

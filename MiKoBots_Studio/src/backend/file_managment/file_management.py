@@ -58,7 +58,19 @@ class FileManagement:
             file_path = Path(str(self.file_path) + file).as_posix() 
         return file_path
     
+    def IsBundled(self):
+        return getattr(sys, "frozen", False)
+
+    def SourceAssetsPath(self, *parts):
+        """ Path inside the repository's assets folder, used when running from source. """
+        assets_directory = Path(__file__).resolve().parents[3] / "assets"
+
+        return str(assets_directory.joinpath(*parts))
+
     def LanguagePath(self, language):
+        if not self.IsBundled():
+            return self.SourceAssetsPath("Language", language)
+
         try:
             if self.platform == "Windows":
                 base_path = os.path.dirname(sys.executable)
@@ -77,6 +89,9 @@ class FileManagement:
     # Function to get the correct path to the assets directory
     def resource_path(self, image):
         """ Get the absolute path to the resource (image file). Handles PyInstaller's temp folder. """
+        if not self.IsBundled():
+            return self.SourceAssetsPath("images", image)
+
         try:
             if self.platform == "Windows":
                 base_path = os.path.dirname(sys.executable)
