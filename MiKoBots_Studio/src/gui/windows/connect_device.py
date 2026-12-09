@@ -1,5 +1,6 @@
 from PyQt5.QtWidgets import QLabel, QApplication, QPushButton, QListWidget, QMainWindow, QComboBox, QVBoxLayout, QWidget, QLineEdit
 from serial.tools import list_ports
+from backend.robot_management.communication.port_listing import ordered_ports
 from PyQt5.QtGui import  QDesktopServices, QPixmap, QIcon
 from backend.core.event_manager import event_manager
 
@@ -94,6 +95,10 @@ class ConnectDevice(QWidget):
         self.selected_port = None
         self.subscribeToEvents()
 
+    def showEvent(self, event):
+        # QWidget.showEvent does nothing, so there is no base call to make.
+        self.refresh_ports()
+
     def subscribeToEvents(self):
         event_manager.subscribe("request_bt_channels", self.update_device_list)
         
@@ -115,7 +120,7 @@ class ConnectDevice(QWidget):
 
     #### COM porst
     def refresh_ports(self):    
-        ports = list_ports.comports()
+        ports = ordered_ports(list_ports.comports())
         
         self.list_com.clear()
         self.port_list.clear()
