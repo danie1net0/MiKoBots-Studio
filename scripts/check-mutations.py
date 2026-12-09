@@ -76,8 +76,11 @@ def merge_base(base):
 
 
 def changed_paths(start):
-    """ What the branch changed, the working tree included. """
-    return [path for path in git(["diff", "--name-only", start]).stdout.split("\n") if path]
+    """ What the branch changed: the working tree and files not added yet included. """
+    changed = git(["diff", "--name-only", start]).stdout.split("\n")
+    untracked = git(["ls-files", "--others", "--exclude-standard"]).stdout.split("\n")
+
+    return [path for path in changed + untracked if path]
 
 
 def sources_of_changed_tests(changed, candidates):

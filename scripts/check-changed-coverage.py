@@ -38,9 +38,14 @@ def merge_base(base):
     return git(["merge-base", base, "HEAD"]).strip()
 
 
+def untracked_files():
+    """ A file the branch wrote but has not added yet is invisible to git diff. """
+    return git(["ls-files", "--others", "--exclude-standard"]).split("\n")
+
+
 def changed_source_files(start):
     """ Python files of the Studio the branch added or changed, the working tree included. """
-    changed = git(["diff", "--name-only", start]).split("\n")
+    changed = git(["diff", "--name-only", start]).split("\n") + untracked_files()
     sources = []
 
     for path in changed:
@@ -52,11 +57,14 @@ def changed_source_files(start):
 
         sources.append(path)
 
-    return sources
+    return sorted(set(sources))
 
 
 def added_lines(start, path):
     """ Line numbers the branch wrote, counted in the file as it is now. """
+    if path in untracked_files():
+        return list(range(1, len(Path(REPOSITORY / path).read_text().split("\n")) + 1))
+
     diff = git(["diff", "-U0", start, "--", path])
     lines = []
     line_number = 0
