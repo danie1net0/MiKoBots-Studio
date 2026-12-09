@@ -39,6 +39,27 @@ class FakePort:
         self.closed = True
 
 
+class GreetingPort(FakePort):
+    """ Answers the reader with one greeting, then reads as closed so it stops. """
+
+    def __init__(self, greeting):
+        super().__init__()
+        self.lines = [greeting]
+        self.is_open = True
+
+    def readline(self):
+        if not self.lines:
+            self.is_open = False
+
+            return b""
+
+        return self.lines.pop(0)
+
+    def close(self):
+        super().close()
+        self.is_open = False
+
+
 @pytest.fixture(autouse=True)
 def language_data(monkeypatch):
     data = json.loads(LANGUAGE_FILE.read_text(encoding="utf-8"))
@@ -140,6 +161,7 @@ def test_a_robot_that_answers_gets_its_settings(monkeypatch, shown_errors, answe
     talker.Connect("/dev/ttyUSB0", settings="robot settings")
 
     assert talker.connect is True
+    assert talker.wrong_device is None
     assert talker.settings == "robot settings"
     assert published == [("request_robot_connect_button_color", True)]
     assert sent == ["SendToolFrame", "SendSettingsRobot"]
@@ -158,6 +180,53 @@ def test_an_io_module_that_answers_gets_its_settings(monkeypatch, shown_errors, 
     assert sent == ["SendSettingsIO"]
     assert capsys.readouterr().out == "Send IO settings\n"
     assert shown_errors == []
+
+
+@pytest.fixture
+def reading_connection(monkeypatch):
+    """ Runs the real reader, on the spot, against a port that answers one greeting. """
+    monkeypatch.setattr(communication_com, "time", FakeClock())
+    monkeypatch.setattr(communication_com, "threading", FakeThreading)
+    monkeypatch.setattr(communication_com.event_manager, "publish", lambda *arguments: None)
+
+    def connect_to(greeting, **wanted):
+        port = GreetingPort(greeting)
+        monkeypatch.setattr(serial, "Serial", lambda port_name, baudrate: port)
+        talker = TalkThroughCOM(**wanted)
+
+        talker.Connect("/dev/ttyUSB0")
+
+        return talker, port
+
+    return connect_to
+
+
+def test_an_io_box_answering_a_robot_connection_says_so(reading_connection, shown_errors, language_data):
+    talker, port = reading_connection(b"IO_CONNECTED\n", ROBOT=True)
+
+    assert talker.connect is False
+    assert port.closed is True
+    assert shown_errors == [language_data["message_io_instead_of_robot"]]
+
+
+def test_a_robot_answering_an_io_connection_says_so(reading_connection, shown_errors, language_data):
+    talker, _ = reading_connection(b"ROBOT_CONNECTED\n", IO=True)
+
+    assert talker.connect is False
+    assert shown_errors == [language_data["message_robot_instead_of_io"]]
+
+
+def test_a_new_attempt_does_not_report_the_board_of_the_previous_one(reading_connection, shown_errors, language_data):
+    talker, _ = reading_connection(b"IO_CONNECTED\n", ROBOT=True)
+
+    talker.Connect("/dev/ttyUSB0")
+
+    assert talker.wrong_device is None
+    assert shown_errors == [
+        language_data["message_io_instead_of_robot"],
+        f"{language_data['message_failed_connection_com']} (/dev/ttyUSB0): "
+        f"{language_data['message_failed_connection_com_no_answer']}",
+    ]
 
 
 def test_report_failure_prints_the_message_and_drops_the_connection(shown_errors, capsys):
