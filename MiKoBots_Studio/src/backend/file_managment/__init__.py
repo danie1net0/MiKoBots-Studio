@@ -16,3 +16,9 @@ def get_image_path(image):
 
 def get_platform():
     return management.platform
+
+def is_bundled():
+    return management.IsBundled()
+
+def get_source_assets_path(*parts):
+    return management.SourceAssetsPath(*parts)

@@ -61,3 +61,29 @@ First official release of MiKoBots studio.
 
 **Version MiKoBots firmware:**
 The current released version and which can be donwloaded on https://mikobots.com/ is: V1.22
+
+**Running from source on Linux:**
+
+Tested with Python 3.14 on a Wayland session.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+./scripts/setup-blockly.sh
+./scripts/run-linux.sh
+```
+
+* `setup-blockly.sh` downloads the Blockly library into `MiKoBots_Studio/src/blockly/blockly`, which is empty after a clone.
+* `run-linux.sh` starts the program with `QT_QPA_PLATFORM=xcb`, because the 3D view needs an X11 window.
+* User data is stored in `~/Documents/MyAppData/MiKoBots`.
+
+**Running the tests:**
+
+```bash
+.venv/bin/pip install -r requirements-dev.txt
+cd MiKoBots_Studio
+../.venv/bin/python -m pytest
+../.venv/bin/mutmut run
+```
+
+* `mutmut run` runs mutation testing on the files listed in `MiKoBots_Studio/setup.cfg`; `mutmut results` lists the surviving mutants.
