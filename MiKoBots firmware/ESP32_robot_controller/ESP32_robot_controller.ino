@@ -12,8 +12,8 @@ ps. diclaimer I'm not an software engineer, if you have any tips please share
 */
 
 
-#define type_device "IO"       /// change to IO if you installing the IO box
-#define board_expansion "Braccio" // Needed for Braccio robot arm can be set to "None" if not use, else set to "Braccio"
+#define type_device "ROBOT"       /// change to IO if you installing the IO box
+#define board_expansion "None" // Needed for Braccio robot arm can be set to "None" if not use, else set to "Braccio"
 
 
 #include <math.h>
@@ -99,6 +99,7 @@ typedef struct {
   int dir_pin;
   int ena_pin;
   int limit_switch_pin;
+  int limit_switch_triggered_level; // zero initialised: a board never told otherwise reads a normally open switch
   bool motor_type; // if it true it is a servo, false means stepper motor
   bool servo_dir;
   int servo_pin;
@@ -121,7 +122,7 @@ SemaphoreHandle_t stopSemaphore;
 
 
 #include "Motor_move.h"
-#include "Kinematic_functions.h"
+#include "kinematic_functions.h"
 #include "Kinematics_6.h"
 #include "Kinematics_5.h"
 #include "Kinematics_3.h"
@@ -392,6 +393,7 @@ void Task2code(void * pvParameters) {
       else if (type_device == "ROBOT" and typeOfCommand.equals("Set_servo_position")) set_servo_pos(command);
       else if (type_device == "ROBOT" and typeOfCommand.equals("Set_motor_pin")) set_motor_pin(command);
       else if (type_device == "ROBOT" and typeOfCommand.equals("Set_switch_pin")) set_switch_pin(command);
+      else if (type_device == "ROBOT" and typeOfCommand.equals("Set_switch_type")) set_switch_type(command);
       else if (type_device == "ROBOT" and typeOfCommand.equals("Set_max_pos")) set_max_pos(command);
       else if (type_device == "ROBOT" and typeOfCommand.equals("Set_lim_pos")) set_lim_pos(command);
       else if (type_device == "ROBOT" and typeOfCommand.equals("Set_step_deg")) set_step_deg(command);
@@ -514,6 +516,7 @@ typedef struct {
   int dir_pin;
   int ena_pin;
   int limit_switch_pin;
+  int limit_switch_triggered_level; // zero initialised: a board never told otherwise reads a normally open switch
   bool motor_type; // if it true it is a servo, false means stepper motor
   bool servo_dir;
   int servo_pin;
@@ -530,7 +533,7 @@ Servo servoInstances[MAX_NUMBER_OF_JOINTS];
 // The Servo can not directly be used in the the struct, so store pointer to servo object
 
 #include "Motor_move.h"
-#include "Kinematic_functions.h"
+#include "kinematic_functions.h"
 #include "Kinematics_6.h"
 #include "Kinematics_5.h"
 #include "Kinematics_3.h"
@@ -624,6 +627,7 @@ void processCommand(const String& command) {
     else if (type_device == "ROBOT" and typeOfCommand.equals("Set_motor_pin")) set_motor_pin(command);
     else if (type_device == "ROBOT" and typeOfCommand.equals("Set_ena_pin")) set_enable_pin(command);
     else if (type_device == "ROBOT" and typeOfCommand.equals("Set_switch_pin")) set_switch_pin(command);
+    else if (type_device == "ROBOT" and typeOfCommand.equals("Set_switch_type")) set_switch_type(command);
     else if (type_device == "ROBOT" and typeOfCommand.equals("Set_max_pos")) set_max_pos(command);
     else if (type_device == "ROBOT" and typeOfCommand.equals("Set_lim_pos")) set_lim_pos(command);
     else if (type_device == "ROBOT" and typeOfCommand.equals("Set_step_deg")) set_step_deg(command);

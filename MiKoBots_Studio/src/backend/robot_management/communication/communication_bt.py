@@ -7,6 +7,11 @@ from backend.core.event_manager import event_manager
 from PyQt5.QtCore import QThread
 
 from gui.windows.message_boxes import ErrorMessage
+from backend.robot_management.communication.device_mismatch import (
+    GREETING_IO,
+    GREETING_ROBOT,
+    wrong_device_message,
+)
 
 CHARACTERISTIC_UUID_ROBOT = "c42e42e4-8214-420c-944d-e127cc0f20ba" 
 SERVICE_UUID_ROBOT = "a917e658-9c1a-4901-bbb8-92d54cfa2fdd"
@@ -40,6 +45,8 @@ class TalkThroughBT(QThread):
         self.settings = None
         self.number_of_joints = None
 
+        self.wrong_device = None
+
     def run(self):
         self.loop.run_forever()
 
@@ -62,15 +69,27 @@ class TalkThroughBT(QThread):
 
 # Connect the robot
     def Connect(self, addres):
+        self.wrong_device = None
         asyncio.run_coroutine_threadsafe(self._Connect(addres), self.loop)
 
         start_time = time.time()
         while not self.connect:
-            time.sleep(0.01)  
+            if self.wrong_device:
+                break
+
+            time.sleep(0.01)
             current_time = time.time()
             if current_time - start_time > 4:
                 break
-        
+
+        # The notification arrives on the event loop's thread, which cannot build a
+        # dialog; this runs on the thread that asked to connect.
+        if self.wrong_device:
+            print(self.wrong_device)
+            ErrorMessage(self.wrong_device)
+
+            return
+
         if self.ROBOT and self.connect:
             event_manager.publish("request_robot_connect_button_color", self.connect)
             # self.SendToolFrame()
@@ -159,14 +178,14 @@ class TalkThroughBT(QThread):
             self.busy = False
         elif data_text.strip() == "ROBOT_CONNECTED" and self.IO:
             self.Disconnect()
-            print(var.LANGUAGE_DATA.get("message_robot_instead_of_io"))
-            
+            self.wrong_device = wrong_device_message(GREETING_ROBOT)
+
         elif data_text.strip() == "IO_CONNECTED" and self.IO:
             self.connect = True
             self.busy = False
         elif data_text.strip() == "IO_CONNECTED" and self.ROBOT:
             self.Disconnect()
-            print(var.LANGUAGE_DATA.get("message_robot_instead_of_io"))
+            self.wrong_device = wrong_device_message(GREETING_IO)
 
         elif data_text.strip() == "home":
             self.robot_home = True

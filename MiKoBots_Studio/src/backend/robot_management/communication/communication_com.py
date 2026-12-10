@@ -5,6 +5,12 @@ import backend.core.variables as var
 from backend.core.event_manager import event_manager
 
 from gui.windows.message_boxes import ErrorMessage
+from backend.robot_management.communication.connection_error import connection_failure_message, no_answer_message
+from backend.robot_management.communication.device_mismatch import (
+    GREETING_IO,
+    GREETING_ROBOT,
+    wrong_device_message,
+)
 
 class TalkThroughCOM():
     pause_event = threading.Event()
@@ -27,9 +33,12 @@ class TalkThroughCOM():
 
         self.settings = None
 
+        self.wrong_device = None
+
 # Connect the robot
     def Connect(self, com_port = None, settings = None):
-        try:        
+        try:
+            self.wrong_device = None
             self.com_port = com_port
             self.com_ser = serial.Serial(self.com_port, baudrate=57600)#, timeout=1)
             self.com_ser .dtr = False   # Ensure DTR is inactive
@@ -44,31 +53,40 @@ class TalkThroughCOM():
 
             start_time = time.time()
             while not self.connect:
-                time.sleep(0.01)  
+                if self.wrong_device:
+                    break
+
+                time.sleep(0.01)
                 current_time = time.time()
                 if current_time - start_time > 4:
                     break
 
-            if self.connect: 
-                self.settings = settings
-                if self.ROBOT:
-                    event_manager.publish("request_robot_connect_button_color", True)
-                    self.SendToolFrame()
-                    self.SendSettingsRobot()
-                
-                if self.IO:
-                    print("Send IO settings")
-                    event_manager.publish("request_io_connect_button_color", True)
-                    self.SendSettingsIO()
-
-                self.connect = True
-            else:
-                print(var.LANGUAGE_DATA.get("message_failed_connection_com"))
+            if not self.connect:
+                self.ReportFailure(self.wrong_device or no_answer_message(self.com_port))
                 self.com_ser.close()
-                self.connect = False
-        
-        except serial.SerialException:
-            print(var.LANGUAGE_DATA.get("message_failed_connection_com"))
+
+                return
+
+            self.settings = settings
+
+            if self.ROBOT:
+                event_manager.publish("request_robot_connect_button_color", True)
+                self.SendToolFrame()
+                self.SendSettingsRobot()
+
+            if self.IO:
+                print("Send IO settings")
+                event_manager.publish("request_io_connect_button_color", True)
+                self.SendSettingsIO()
+
+        except serial.SerialException as error:
+            self.ReportFailure(connection_failure_message(self.com_port, error))
+
+    def ReportFailure(self, message):
+        self.connect = False
+
+        print(message)
+        ErrorMessage(message)
         
 # disconnect the robot
     def DisConnect(self):
@@ -111,15 +129,14 @@ class TalkThroughCOM():
                     self.busy = False
                 elif data.strip() == "ROBOT_CONNECTED" and self.IO:
                     self.DisConnect()
-                    print(var.LANGUAGE_DATA.get("message_robot_instead_of_io"))
-                    
+                    self.wrong_device = wrong_device_message(GREETING_ROBOT)
+
                 elif data.strip() == "IO_CONNECTED" and self.IO:
-                    print("IO connefcted")
                     self.connect = True
                     self.busy = False
                 elif data.strip() == "IO_CONNECTED" and self.ROBOT:
                     self.DisConnect()
-                    print(var.LANGUAGE_DATA.get("message_robot_instead_of_io"))
+                    self.wrong_device = wrong_device_message(GREETING_IO)
 
                 elif data.strip() == "home":
                     self.robot_home = True
