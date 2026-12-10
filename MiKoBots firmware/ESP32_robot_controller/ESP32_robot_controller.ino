@@ -122,7 +122,7 @@ SemaphoreHandle_t stopSemaphore;
 
 
 #include "Motor_move.h"
-#include "Kinematic_functions.h"
+#include "kinematic_functions.h"
 #include "Kinematics_6.h"
 #include "Kinematics_5.h"
 #include "Kinematics_3.h"
@@ -533,7 +533,7 @@ Servo servoInstances[MAX_NUMBER_OF_JOINTS];
 // The Servo can not directly be used in the the struct, so store pointer to servo object
 
 #include "Motor_move.h"
-#include "Kinematic_functions.h"
+#include "kinematic_functions.h"
 #include "Kinematics_6.h"
 #include "Kinematics_5.h"
 #include "Kinematics_3.h"
