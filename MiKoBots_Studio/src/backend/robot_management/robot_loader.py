@@ -14,6 +14,8 @@ from backend.calculations import forwardKinematics, inverseKinematics, matrix_to
 
 from backend.file_managment import get_file_path
 
+from backend.robot_management.robot_settings.profile_defaults import complete_profile
+
 from backend.core.event_manager import event_manager
 
 from gui.windows.message_boxes import InfoMessage, ErrorMessage, WarningMessageRe
@@ -85,7 +87,7 @@ class RobotLoader(QObject):
         var.POS_JOINT = [0,0,0,0,0,0] 
         var.TOOL_FRAME = [0,0,0,0,0,0]  
 
-        var.ROBOT_SETTINGS = self.robotFile['Settings']
+        var.ROBOT_SETTINGS = complete_profile(self.robotFile['Settings'])
         
 
         var.MAX_JOINT_MOVE = var.ROBOT_SETTINGS['Set_max_pos'][0]
