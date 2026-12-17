@@ -10,6 +10,8 @@ from backend.core.event_manager import event_manager
 
 from backend.run_program import run_single_line
 
+from gui.main_window.field_control.axis_label import axis_label
+
 
 
 class ControlAxis(QFrame):
@@ -108,7 +110,7 @@ class ControlAxis(QFrame):
         number_of_joints = var.NUMBER_OF_JOINTS
 
         for i in range(number_of_joints):
-            self.Buttons[i][1].setText(f"{name[i]}: {round(pos[i])} {unit[i]}")
+            self.Buttons[i][1].setText(axis_label(name[i], pos[i], unit[i]))
 
     def ButtonAxisMove(self, axis, dir):
         number_of_joints = var.NUMBER_OF_JOINTS
