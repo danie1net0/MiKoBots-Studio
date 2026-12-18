@@ -4,6 +4,7 @@ import backend.core.variables as var
 from bleak import BleakScanner, BleakClient
 import asyncio
 from backend.core.event_manager import event_manager
+from backend.core.interface_events import interface_events
 from PyQt5.QtCore import QThread
 
 from gui.windows.message_boxes import ErrorMessage
@@ -64,7 +65,7 @@ class TalkThroughBT(QThread):
             else:
                 device_found.append(device)
 
-        event_manager.publish("request_bt_channels", device_found)
+        interface_events.post("request_bt_channels", device_found)
         
 
 # Connect the robot
@@ -142,12 +143,12 @@ class TalkThroughBT(QThread):
 
         if self.ROBOT:
             self.robot_home = False  
-            event_manager.publish("request_robot_connect_button_color", False)
-            event_manager.publish("request_robot_home_button_color", False)
+            interface_events.post("request_robot_connect_button_color", False)
+            interface_events.post("request_robot_home_button_color", False)
 
 
-        if self.ROBOT:
-            event_manager.publish("request_io_connect_button_color", False)
+        if self.IO:
+            interface_events.post("request_io_connect_button_color", False)
 
 # Close the robot
     def Close(self):     
@@ -189,16 +190,16 @@ class TalkThroughBT(QThread):
 
         elif data_text.strip() == "home":
             self.robot_home = True
-            event_manager.publish("request_robot_home_button_color", True)
+            interface_events.post("request_robot_home_button_color", True)
         elif data_text.strip() == "END":
             self.busy_event.clear()
             self.busy = False
         elif data_text.startswith("Tool state"):
             state = data_text.split()[-1]
             if state == "HIGH":
-                event_manager.publish("request_set_tool_state", True)
+                interface_events.post("request_set_tool_state", True)
             elif state == "LOW":
-                event_manager.publish("request_set_tool_state", False)
+                interface_events.post("request_set_tool_state", False)
             
         elif data_text.startswith("Input "):
             parts = data_text.split()
@@ -207,9 +208,9 @@ class TalkThroughBT(QThread):
             io_state = int(parts[2])
             
             if io_state == 1:
-                event_manager.publish("request_set_io_state_input", io_number, True)
+                interface_events.post("request_set_io_state_input", io_number, True)
             else:
-                event_manager.publish("request_set_io_state_input", io_number, False)       
+                interface_events.post("request_set_io_state_input", io_number, False)       
         elif data_text.startswith("POS:"):
             words = data_text.split()
 
@@ -217,7 +218,7 @@ class TalkThroughBT(QThread):
                 if words[i] == 'G':
                     var.TOOL_POS = float(words[i + 1])
                 
-                event_manager.publish("request_set_tool_pos", var.TOOL_POS)
+                interface_events.post("request_set_tool_pos", var.TOOL_POS)
                 
                 for j in range(var.NUMBER_OF_JOINTS):
                     if words[i] == var.NAME_JOINTS[j]:
@@ -226,8 +227,8 @@ class TalkThroughBT(QThread):
                     if words[i] == var.NAME_AXIS[j]:
                         var.POS_AXIS[j] = float(words[i + 1])
                 
-                event_manager.publish("request_label_pos_joint", var.POS_JOINT, var.NAME_JOINTS, var.UNIT_JOINT)
-                event_manager.publish("request_label_pos_axis", var.POS_AXIS, var.NAME_AXIS, var.UNIT_AXIS)
+                interface_events.post("request_label_pos_joint", var.POS_JOINT, var.NAME_JOINTS, var.UNIT_JOINT)
+                interface_events.post("request_label_pos_axis", var.POS_AXIS, var.NAME_AXIS, var.UNIT_AXIS)
 
         else:
             data_text = "ROBOT: " + data_text
