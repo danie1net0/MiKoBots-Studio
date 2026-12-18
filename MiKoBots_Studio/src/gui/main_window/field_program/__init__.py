@@ -18,6 +18,7 @@ import json
 
 from .highlight_text import HighlightText
 from .text_edit import CustomTextEdit
+from .example_program import EXAMPLE_PROGRAM
 
 class ProgramField(QWidget):
     def __init__(self, parent=None):
@@ -132,10 +133,7 @@ class ProgramField(QWidget):
         self.layout.setColumnStretch(0, 1)  # Set the stretch factor for column 0
 
 
-        self.PROGRAM_TEXT_WIDGET.append("from robot_library import Move\n")
-        self.PROGRAM_TEXT_WIDGET.append('robot = Move()\n')
-        self.PROGRAM_TEXT_WIDGET.append("robot.MoveJ([400,20,500,0,90,0],50,50)")
-        self.PROGRAM_TEXT_WIDGET.append("robot.MoveJ([400,20,300,0,90,0],50,50)\n")  
+        self.PROGRAM_TEXT_WIDGET.setPlainText(EXAMPLE_PROGRAM)
         
         self.layout.addWidget(self.frame, 2, 0)
         self.layout.addLayout(button_layout, 2, 0, alignment=Qt.AlignBottom | Qt.AlignRight)        
