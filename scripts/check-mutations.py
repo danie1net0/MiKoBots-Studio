@@ -25,6 +25,7 @@ CONFIG_FILE = STUDIO / "setup.cfg"
 MUTANTS_DIRECTORY = STUDIO / "mutants"
 SURVIVED = ": survived"
 TIMEOUT = ": timeout"
+NOT_CHECKED = ": not checked"
 
 
 def git(arguments, check=True):
@@ -170,8 +171,13 @@ def main():
 
     survivors = [line.strip() for line in results.split("\n") if SURVIVED in line]
     timeouts = [line.strip() for line in results.split("\n") if TIMEOUT in line]
+    unchecked = [line.strip() for line in results.split("\n") if NOT_CHECKED in line]
 
     print()
+
+    if unchecked:
+        print(f"a rodada parou antes de testar {len(unchecked)} mutantes; os testes limpos falharam?")
+        return 1
 
     if not survivors and not timeouts:
         print("nenhum mutante sobreviveu no que mudou")
