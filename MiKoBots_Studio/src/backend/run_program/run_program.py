@@ -11,6 +11,7 @@ from backend.core.event_manager import event_manager
 
 from gui.windows.message_boxes import ErrorMessage
 from backend.simulation import simulation_not_busy, check_simulation_on
+from backend.run_program.run_refusal import RunRequest, refusal_message_key
 
 from backend.robot_management.communication import connect_robot_check, connect_io_check
 
@@ -29,28 +30,35 @@ class RunProgram():
 
         
 
-    def RunScript(self, sim):     
-        if sim and check_simulation_on() and not self.program_running:
-            if event_manager.publish("request_get_program_type")[0]:
-                event_manager.publish("request_get_blockly_code")
-            else:
-                script = event_manager.publish("request_program_field_get")[0]
-                self.script_thread = threading.Thread(target=self.execute_script, args=(script,), name = "run script")
-                self.script_thread.start()          
-        elif not sim and (connect_robot_check() or connect_io_check()) and not self.program_running:
-            if event_manager.publish("request_get_program_type")[0]:
-                event_manager.publish("request_get_blockly_code")
-            else:
-                script = event_manager.publish("request_program_field_get")[0]
-                self.script_thread = threading.Thread(target=self.execute_script, args=(script,), name = "run script")
-                self.script_thread.start()            
-        else:
-            if not self.program_running and not sim:
-                print(var.LANGUAGE_DATA.get("message_robot_not_connected"))
-                ErrorMessage(var.LANGUAGE_DATA.get("message_robot_not_connected"))
-            else:
-                print(var.LANGUAGE_DATA.get("message_program_running"))
-                ErrorMessage(var.LANGUAGE_DATA.get("message_program_running"))
+    def RunScript(self, sim):
+        request = RunRequest(
+            for_simulation=bool(sim),
+            simulation_enabled=bool(check_simulation_on()),
+            device_connected=bool(connect_robot_check() or connect_io_check()),
+            program_running=self.program_running,
+        )
+        message_key = refusal_message_key(request)
+
+        if message_key:
+            self.RefuseRun(message_key)
+            return
+
+        self.StartProgram()
+
+    def RefuseRun(self, message_key):
+        message = var.LANGUAGE_DATA.get(message_key)
+
+        print(message)
+        ErrorMessage(message)
+
+    def StartProgram(self):
+        if event_manager.publish("request_get_program_type")[0]:
+            event_manager.publish("request_get_blockly_code")
+            return
+
+        script = event_manager.publish("request_program_field_get")[0]
+        self.script_thread = threading.Thread(target=self.execute_script, args=(script,), name = "run script")
+        self.script_thread.start()
 
     def RunBlocklyCode(self, code):
         try:

@@ -47,6 +47,7 @@
     "message_failed_connection_com_in_use": "the port is already open in another program.",
     "message_failed_connection_com_no_answer": "the port opened, but the robot did not answer. Check if the MiKoBots firmware is running on the board.",
     "message_program_running": "Error: Program is already running",
+    "message_simulation_not_enabled": "Error: The simulation is not enabled, tick Enable simulation first",
 
     "message_not_found_xbox": "Xbox controller not found. Make sure it's connected.",
     "message_cannot_reach_pos": "Error: Cannot reach this position",
