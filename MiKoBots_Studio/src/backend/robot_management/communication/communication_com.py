@@ -3,6 +3,7 @@ import time
 import serial
 import backend.core.variables as var
 from backend.core.event_manager import event_manager
+from backend.core.interface_events import interface_events
 
 from gui.windows.message_boxes import ErrorMessage
 from backend.robot_management.communication.connection_error import connection_failure_message, no_answer_message
@@ -98,12 +99,12 @@ class TalkThroughCOM():
         self.busy = False
 
         if self.ROBOT:
-            event_manager.publish("request_robot_connect_button_color", False)
-            event_manager.publish("request_robot_home_button_color", False)
+            interface_events.post("request_robot_connect_button_color", False)
+            interface_events.post("request_robot_home_button_color", False)
             self.robot_home = False
 
         if self.IO:
-            event_manager.publish("request_io_connect_button_color", False) 
+            interface_events.post("request_io_connect_button_color", False) 
 
 # Close the robot 
     def Close(self):
@@ -140,15 +141,15 @@ class TalkThroughCOM():
 
                 elif data.strip() == "home":
                     self.robot_home = True
-                    event_manager.publish("request_robot_home_button_color", True)
+                    interface_events.post("request_robot_home_button_color", True)
                 elif data.strip() == "END":
                     self.busy = 0   
                 elif data.startswith("Tool state"):
                     state = data.split()[-1]
                     if state == "HIGH":
-                        event_manager.publish("request_set_tool_state", True)
+                        interface_events.post("request_set_tool_state", True)
                     elif state == "LOW":
-                        event_manager.publish("request_set_tool_state", False)
+                        interface_events.post("request_set_tool_state", False)
                     
                 elif data.startswith("Input "):
                     parts = data.split()
@@ -157,9 +158,9 @@ class TalkThroughCOM():
                     io_state = int(parts[2])
                     
                     if io_state == 1:
-                        event_manager.publish("request_set_io_state_input", io_number, True)
+                        interface_events.post("request_set_io_state_input", io_number, True)
                     else:
-                        event_manager.publish("request_set_io_state_input", io_number, False)    
+                        interface_events.post("request_set_io_state_input", io_number, False)    
                 elif data.startswith("POS:"):
                     words = data.split()
 
@@ -167,7 +168,7 @@ class TalkThroughCOM():
                         if words[i] == 'G':
                             var.TOOL_POS = float(words[i + 1])
                         
-                        event_manager.publish("request_set_tool_pos", var.TOOL_POS)
+                        interface_events.post("request_set_tool_pos", var.TOOL_POS)
                     
                             
                         for j in range(var.NUMBER_OF_JOINTS):
@@ -177,8 +178,8 @@ class TalkThroughCOM():
                             if words[i] == var.NAME_AXIS[j]:
                                 var.POS_AXIS[j] = float(words[i + 1])
                         
-                        event_manager.publish("request_label_pos_joint", var.POS_JOINT, var.NAME_JOINTS, var.UNIT_JOINT)
-                        event_manager.publish("request_label_pos_axis", var.POS_AXIS, var.NAME_AXIS, var.UNIT_AXIS)
+                        interface_events.post("request_label_pos_joint", var.POS_JOINT, var.NAME_JOINTS, var.UNIT_JOINT)
+                        interface_events.post("request_label_pos_axis", var.POS_AXIS, var.NAME_AXIS, var.UNIT_AXIS)
 
                 else:
                 
