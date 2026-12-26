@@ -38,7 +38,7 @@ void MotorMoveJ(float ACC1, float VEL1, float VEL_0, float VEL_1){
   int JointMaxDeg = 0;
 
   for (int i = 0; i < NUMBER_OF_JOINTS; i++){
-    robot[i].PosJDelta = (robot[i].PosJEnd - robot[i].PosJStart) * JointsInfo[i].StepPerDeg;
+    robot[i].PosJDelta = round((robot[i].PosJEnd - robot[i].PosJStart) * JointsInfo[i].StepPerDeg);
 
     // Serial.print("J");
     // Serial.print(i+1);
@@ -262,19 +262,19 @@ void MotorMoveJ(float ACC1, float VEL1, float VEL_0, float VEL_1){
     steps_to_do--;
   }
 
+  // The joints are where their steps left them, not where they were sent: the motors only
+  // take whole steps, and a stop cuts the move short. Keeping the target instead would lose
+  // the difference on every move, and MoveL is a move every 2 mm.
+  float move_done = float(maxSteps - steps_to_do) / max(maxSteps, 1L);
+
+  for (int i = 0; i < NUMBER_OF_JOINTS; i++){
+    float pos_done = move_done * robot[i].PosJDelta / JointsInfo[i].StepPerDeg;
+
+    robot[i].PosJEnd = robot[i].PosJStart + copysign(pos_done, robot[i].PosJEnd - robot[i].PosJStart);
+  }
+
   // calculate the current position when the stop button is pressed
   if(stop == 1){
-    float pos_done;
-    for (int i = 0; i < NUMBER_OF_JOINTS; i++){
-      pos_done = ((float(maxSteps - steps_to_do) / maxSteps) * robot[i].PosJDelta)/JointsInfo[i].StepPerDeg;  
-      if (robot[i].PosJStart < robot[i].PosJEnd){
-        robot[i].PosJEnd = robot[i].PosJStart + pos_done;
-      }
-      else{
-        robot[i].PosJEnd = robot[i].PosJStart - pos_done;
-      }
-    }
-
     if(NUMBER_OF_JOINTS == 6){
       ForwardKinematic_6_PosEnd();
     } 

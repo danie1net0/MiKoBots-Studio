@@ -86,4 +86,5 @@ cd MiKoBots_Studio
 ../.venv/bin/mutmut run
 ```
 
+* The tests of the firmware compile its headers, so they need `g++`.
 * `mutmut run` runs mutation testing on the files listed in `MiKoBots_Studio/setup.cfg`; `mutmut results` lists the surviving mutants.
